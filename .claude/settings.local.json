@@ -18,7 +18,9 @@
       "Bash(python3:*)",
       "Bash(set:*)",
       "mcp__n8n-mcp-community__n8n_get_workflow",
-      "Bash(source .env:*)"
+      "Bash(source .env:*)",
+      "mcp__n8n-mcp__get_workflow_details",
+      "mcp__n8n-mcp__execute_workflow"
     ]
   }
 }
