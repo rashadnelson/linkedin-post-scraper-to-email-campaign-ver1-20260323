@@ -1,26 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "mcp__n8n-mcp-community__n8n_health_check",
-      "mcp__n8n-mcp-community__tools_documentation",
-      "mcp__n8n-mcp-community__n8n_list_workflows",
-      "mcp__n8n-mcp-community__search_nodes",
-      "mcp__n8n-mcp-community__search_templates",
-      "mcp__n8n-mcp-community__get_template",
-      "mcp__n8n-mcp-community__get_node",
+      "mcp__n8n-mcp__*",
+      "mcp__n8n-mcp-community__*",
       "WebSearch",
       "WebFetch(domain:apify.com)",
-      "mcp__n8n-mcp-community__validate_workflow",
-      "mcp__n8n-mcp-community__n8n_create_workflow",
       "Bash(curl:*)",
       "Bash(ls:*)",
-      "mcp__n8n-mcp-community__n8n_update_partial_workflow",
       "Bash(python3:*)",
       "Bash(set:*)",
-      "mcp__n8n-mcp-community__n8n_get_workflow",
       "Bash(source .env:*)",
-      "mcp__n8n-mcp__get_workflow_details",
-      "mcp__n8n-mcp__execute_workflow"
+      "Bash(sleep:*)"
     ]
   }
 }

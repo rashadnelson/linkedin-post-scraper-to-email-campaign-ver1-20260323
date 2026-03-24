@@ -2,11 +2,20 @@
   "name": "LinkedIn Post Scraper to Email Campaign",
   "nodes": [
     {
-      "parameters": {},
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * 1"
+            }
+          ]
+        }
+      },
       "id": "a1b2c3d4-0001-4000-8000-000000000001",
-      "name": "Manual Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
       "position": [
         0,
         300
@@ -30,8 +39,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        260,
-        300
+        272,
+        304
       ],
       "credentials": {
         "httpQueryAuth": {
@@ -49,8 +58,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        520,
-        300
+        528,
+        304
       ]
     },
     {
@@ -81,8 +90,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        780,
-        300
+        784,
+        304
       ]
     },
     {
@@ -95,7 +104,7 @@
       "typeVersion": 1,
       "position": [
         1040,
-        520
+        528
       ]
     },
     {
@@ -119,7 +128,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\"model\":\"claude-sonnet-4-20250514\",\"max_tokens\":4096,\"system\":\"You are an email copywriter. Given a LinkedIn post, extract 5 distinct angles or topics and write one marketing email for each. Return only a valid JSON array of 5 objects, each with keys: subject (string), body (plain text, 150-200 words), send_day (integer 1-5). No markdown, no commentary - raw JSON only.\",\"messages\":[{\"role\":\"user\",\"content\":\"{{ $json.text }}\"}]}",
+        "jsonBody": "={\"model\":\"claude-sonnet-4-20250514\",\"max_tokens\":4096,\"system\":\"You are an email copywriter for Alina Trigub, a Real Estate Strategist who helps sponsors strengthen financial reporting and operational controls. She has a Big 4 background, is a TEDx speaker, and Amazon best-selling author of Your Legacy On Main Street.\\n\\nGiven a LinkedIn post, extract 5 distinct angles or topics and write one marketing email for each. Return only a valid JSON array of 5 objects with these keys:\\n- subject (string): compelling email subject line\\n- headline (string): short attention-grabbing headline, 6-10 words\\n- body (string): email body as 2-3 short paragraphs, 120-180 words total, written in Alina's voice — authoritative yet approachable. Use plain text only, paragraphs separated by \\\\n\\\\n\\n- cta_text (string): call-to-action button text, 3-6 words (e.g. Book Your Free Session, Learn More, Get the Guide)\\n- cta_url (string): always use https://alinatrigub.com/contact\\n- send_day (integer 1-5)\\n\\nNo markdown, no HTML, no commentary — raw JSON array only.\",\"messages\":[{\"role\":\"user\",\"content\":\"{{ $json.text }}\"}]}",
         "options": {
           "timeout": 60000
         }
@@ -130,7 +139,7 @@
       "typeVersion": 4.2,
       "position": [
         1040,
-        300
+        304
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -141,15 +150,15 @@
     },
     {
       "parameters": {
-        "jsCode": "let content = $input.first().json.content[0].text;\ncontent = content.replace(/^```json\\s*/i, '').replace(/```\\s*$/, '').trim();\nconst emails = JSON.parse(content);\nreturn emails.map(email => ({ json: email }));"
+        "jsCode": "let content = $input.first().json.content[0].text;\ncontent = content.replace(/^```json\\s*/i, '').replace(/```\\s*$/, '').trim();\nconst emails = JSON.parse(content);\n\nfunction escHtml(s) {\n  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');\n}\n\nfunction buildHtml(e) {\n  const bodyHtml = String(e.body).split(/\\n\\n/).map(p => '<p style=\"margin:0 0 16px;\">' + escHtml(p) + '</p>').join('');\n  return '<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"><title>' + escHtml(e.subject) + '</title></head><body style=\"margin:0;padding:0;background-color:#1a1a2e;font-family:Georgia,serif;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#1a1a2e;\"><tr><td align=\"center\" style=\"padding:20px 10px;\"><table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#16213e;border-radius:4px;overflow:hidden;\"><tr><td style=\"background:linear-gradient(135deg,#0f3460,#16213e);padding:32px 40px 24px;border-bottom:2px solid #c9a84c;\"><p style=\"margin:0 0 4px;font-size:22px;font-weight:bold;color:#c9a84c;font-family:Georgia,serif;letter-spacing:0.5px;\">Alina Trigub</p><p style=\"margin:0;font-size:13px;color:#a0a0b0;font-family:Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;\">Real Estate Strategist</p></td></tr><tr><td style=\"padding:36px 40px 28px;\"><h1 style=\"margin:0 0 20px;font-size:24px;line-height:1.3;color:#ffffff;font-family:Georgia,serif;font-weight:normal;\">' + escHtml(e.headline) + '</h1><div style=\"font-size:16px;line-height:1.7;color:#d0d0e0;font-family:Georgia,serif;\">' + bodyHtml + '</div></td></tr><tr><td align=\"center\" style=\"padding:0 40px 36px;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"background-color:#c9a84c;border-radius:3px;\"><a href=\"' + escHtml(e.cta_url || 'https://alinatrigub.com/contact') + '\" style=\"display:inline-block;padding:14px 32px;font-size:15px;font-family:Arial,sans-serif;font-weight:bold;color:#1a1a2e;text-decoration:none;letter-spacing:0.5px;\">' + escHtml(e.cta_text || 'Book Your Free Session') + '</a></td></tr></table></td></tr><tr><td style=\"padding:0 40px;\"><hr style=\"border:none;border-top:1px solid #2a2a4a;margin:0;\"></td></tr><tr><td style=\"padding:24px 40px 32px;\"><p style=\"margin:0 0 8px;font-size:13px;color:#707090;font-family:Arial,sans-serif;line-height:1.5;\">Helping Real Estate Sponsors Strengthen Financial Reporting &amp; Operational Controls</p><p style=\"margin:0;font-size:12px;color:#505070;font-family:Arial,sans-serif;line-height:1.5;\">Big 4 Background | TEDx | Amazon&#39;s Best-Selling Author of <em>Your Legacy On Main Street</em></p></td></tr></table></td></tr></table></body></html>';\n}\n\nreturn emails.map(email => ({ json: { subject: email.subject, body: buildHtml(email), send_day: email.send_day } }));"
       },
       "id": "a1b2c3d4-0006-4000-8000-000000000006",
       "name": "Parse AI Response",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1300,
-        300
+        1312,
+        304
       ]
     },
     {
@@ -162,8 +171,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1560,
-        300
+        1568,
+        304
       ]
     },
     {
@@ -194,8 +203,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        1820,
-        300
+        1824,
+        304
       ]
     },
     {
@@ -208,8 +217,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        2080,
-        520
+        2096,
+        144
       ]
     },
     {
@@ -217,8 +226,8 @@
         "fromEmail": "Campaign Bot <campaignbot@rashadjnelson.com>",
         "toEmail": "test@rashadjnelson.com",
         "subject": "={{ $json.subject }}",
-        "emailType": "text",
-        "message": "={{ $json.body }}",
+        "emailType": "html",
+        "html": "={{ $json.body }}",
         "options": {}
       },
       "id": "a1b2c3d4-0010-4000-8000-000000000010",
@@ -226,8 +235,8 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        2340,
-        300
+        2352,
+        304
       ],
       "credentials": {
         "smtp": {
@@ -238,7 +247,7 @@
     }
   ],
   "connections": {
-    "Manual Trigger": {
+    "Schedule Trigger": {
       "main": [
         [
           {
@@ -366,6 +375,9 @@
   },
   "pinData": {},
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
   }
 }
